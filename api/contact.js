@@ -23,9 +23,10 @@ async function withinQuota(ip, env) {
 
 module.exports = async function contact(req, res) {
   const env = process.env;
+  const recipient = env.CONTACT_TO_EMAIL || 'geostephenakinremi@gmail.com';
   res.setHeader('Cache-Control', 'no-store');
-  const error = validEmail(env.CONTACT_TO_EMAIL)
-    ? 'Your message didn’t send. Please try again, or email us directly at ' + env.CONTACT_TO_EMAIL + '.'
+  const error = validEmail(recipient)
+    ? 'Your message didn’t send. Please try again, or email us directly at ' + recipient + '.'
     : 'Your message didn’t send. Please try again.';
   const reject = (code, reason = error) => res.status(code).json({error: reason});
   if (req.method !== 'POST') {
@@ -48,7 +49,7 @@ module.exports = async function contact(req, res) {
       field.length > 160 || message.trim().length < 10 || message.length > 5000) {
     return reject(422, 'Please check your name, email, project type and message.');
   }
-  if (!env.RESEND_API_KEY || !validEmail(env.CONTACT_TO_EMAIL) || !validEmail(env.CONTACT_FROM_EMAIL) ||
+  if (!env.RESEND_API_KEY || !validEmail(recipient) || !validEmail(env.CONTACT_FROM_EMAIL) ||
       !env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) return reject(503);
   try {
     const ip = String(req.headers['x-vercel-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
@@ -59,7 +60,7 @@ module.exports = async function contact(req, res) {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST', signal: AbortSignal.timeout(10000),
       headers: {Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json'},
-      body: JSON.stringify({from: env.CONTACT_FROM_EMAIL, to: [env.CONTACT_TO_EMAIL],
+      body: JSON.stringify({from: env.CONTACT_FROM_EMAIL, to: [recipient],
         reply_to: email.trim(), subject: 'Akin Visuals enquiry — ' + type,
         text: [name.trim(), email.trim(), type, field.trim(), '', message.trim()].join('\n')})
     });

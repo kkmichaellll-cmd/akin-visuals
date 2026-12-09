@@ -28,3 +28,5 @@ The server validates the form, accepts only the listed project types, rejects th
 ## Studio edition
 
 The agency voice and three linked publication credits are live in this edition. The original biography, project artwork and descriptions are retained. Sample testimonials, the journal strip and unconfirmed statistics remain hidden. Business email credentials, confirmed social links and a live delivery test remain outstanding.
+
+The default enquiry inbox is geostephenakinremi@gmail.com. CONTACT_TO_EMAIL overrides that address. Resend sender verification, rate-limit credentials and a live inbox test are still required.
