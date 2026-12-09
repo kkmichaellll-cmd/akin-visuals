@@ -123,7 +123,7 @@ form.addEventListener('submit', async event => {
     const result = await response.json();
     if (response.ok && result.sent === true) {
       form.reset();
-      statusText.textContent = 'Thanks — your message is on its way. We’ll reply within 2 business days.';
+      statusText.textContent = 'Your message is on its way! You will get a response within 24 hours.';
     } else {
       statusText.textContent = result.error || 'Your message didn’t send. Please try again.';
     }
